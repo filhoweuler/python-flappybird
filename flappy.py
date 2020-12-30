@@ -15,22 +15,28 @@ PIPE_HEIGHT = 500
 
 PIPE_GAP = 200
 
+IMG_BASE = 'base.png'
+IMG_BACKGROUND = 'background-day.png'
+IMG_BIRD_MIDFLAP = 'bluebird-midflap.png'
+IMG_BIRD_UPFLAP = 'bluebird-upflap.png'
+IMG_BIRD_DOWNFLAP = 'bluebird-downflap.png'
+IMG_PIPE = 'pipe-red.png'
+
+
 class Bird(pygame.sprite.Sprite):
 
     def __init__(self):
         pygame.sprite.Sprite.__init__(self)
 
-        self.images = [pygame.image.load('bluebird-upflap.png').convert_alpha(),
-                       pygame.image.load('bluebird-midflap.png').convert_alpha(),
-                       pygame.image.load('bluebird-downflap.png').convert_alpha()]
-
-        self.speed = SPEED
-
+        self.images = [pygame.image.load(IMG_BIRD_UPFLAP).convert_alpha(),
+                       pygame.image.load(IMG_BIRD_MIDFLAP).convert_alpha(),
+                       pygame.image.load(IMG_BIRD_DOWNFLAP).convert_alpha()]
         self.current_image = 0
 
-        self.image = pygame.image.load('bluebird-upflap.png').convert_alpha()
+        self.image = pygame.image.load(IMG_BIRD_UPFLAP).convert_alpha()
         self.mask = pygame.mask.from_surface(self.image)
 
+        self.speed = SPEED
         self.rect = self.image.get_rect()
         self.rect[0] = SCREEN_WIDTH / 2
         self.rect[1] = SCREEN_HEIGHT / 2
@@ -49,10 +55,10 @@ class Bird(pygame.sprite.Sprite):
 
 class Pipe(pygame.sprite.Sprite):
 
-    def __init__(self, inverted, xpos, ysize):
+    def __init__(self, xpos, ysize, inverted=False):
         pygame.sprite.Sprite.__init__(self)
 
-        self.image = pygame.image.load('pipe-red.png').convert_alpha()
+        self.image = pygame.image.load(IMG_PIPE).convert_alpha()
         self.image = pygame.transform.scale(self.image, (PIPE_WIDTH,PIPE_HEIGHT))
 
         self.rect = self.image.get_rect()
@@ -74,7 +80,7 @@ class Ground(pygame.sprite.Sprite):
     def __init__(self, xpos):
         pygame.sprite.Sprite.__init__(self)
 
-        self.image = pygame.image.load('base.png').convert_alpha()
+        self.image = pygame.image.load(IMG_BASE).convert_alpha()
         self.image = pygame.transform.scale(self.image, (GROUND_WIDTH, GROUND_HEIGHT))
 
         self.mask = pygame.mask.from_surface(self.image)
@@ -86,20 +92,22 @@ class Ground(pygame.sprite.Sprite):
     def update(self):
         self.rect[0] -= GAME_SPEED
 
+
 def is_off_screen(sprite):
     return sprite.rect[0] < -(sprite.rect[2])
 
+
 def get_random_pipes(xpos):
     size = random.randint(100, 300)
-    pipe = Pipe(False, xpos, size)
-    pipe_inverted = Pipe(True, xpos, SCREEN_HEIGHT - size - PIPE_GAP)
+    pipe = Pipe(xpos, size)
+    pipe_inverted = Pipe(xpos, SCREEN_HEIGHT - size - PIPE_GAP, True)
     return (pipe, pipe_inverted)
 
 
 pygame.init()
 screen = pygame.display.set_mode((SCREEN_WIDTH, SCREEN_HEIGHT))
 
-BACKGROUND = pygame.image.load('background-day.png')
+BACKGROUND = pygame.image.load(IMG_BACKGROUND)
 BACKGROUND = pygame.transform.scale(BACKGROUND, (SCREEN_WIDTH, SCREEN_HEIGHT))
 
 bird_group = pygame.sprite.Group()
