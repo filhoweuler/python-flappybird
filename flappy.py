@@ -15,12 +15,12 @@ PIPE_HEIGHT = 500
 
 PIPE_GAP = 200
 
-IMG_BASE = 'base.png'
-IMG_BACKGROUND = 'background-day.png'
-IMG_BIRD_MIDFLAP = 'bluebird-midflap.png'
-IMG_BIRD_UPFLAP = 'bluebird-upflap.png'
-IMG_BIRD_DOWNFLAP = 'bluebird-downflap.png'
-IMG_PIPE = 'pipe-red.png'
+IMG_BASE = 'assets/base.png'
+IMG_BACKGROUND = 'assets/background-day.png'
+IMG_BIRD_MIDFLAP = 'assets/bluebird-midflap.png'
+IMG_BIRD_UPFLAP = 'assets/bluebird-upflap.png'
+IMG_BIRD_DOWNFLAP = 'assets/bluebird-downflap.png'
+IMG_PIPE = 'assets/pipe-red.png'
 
 
 class Bird(pygame.sprite.Sprite):
