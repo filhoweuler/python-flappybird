@@ -21,7 +21,6 @@ pygame.init()
 screen = pygame.display.set_mode((SCREEN_WIDTH, SCREEN_HEIGHT))
 pygame.display.set_caption("Flappy Bird Clone")
 
-
 font = pygame.font.SysFont("Arial", 40)
 button_rect = pygame.Rect(SCREEN_WIDTH // 2 - 100, SCREEN_HEIGHT // 2, 200, 60)
 score = 0
@@ -49,6 +48,7 @@ class Bird(pygame.sprite.Sprite):
     def update(self):
         self.current_image = (self.current_image + 1) % 3
         self.image = self.images[self.current_image]
+        self.mask = pygame.mask.from_surface(self.image)
         self.speed += GRAVITY
         self.rect[1] += self.speed
 
@@ -62,6 +62,7 @@ class Pipe(pygame.sprite.Sprite):
         self.image = pygame.transform.scale(self.image, (PIPE_WIDTH, PIPE_HEIGHT))
         self.rect = self.image.get_rect()
         self.rect[0] = xpos
+        self.scored = False
 
         if inverted:
             self.image = pygame.transform.flip(self.image, False, True)
@@ -97,10 +98,11 @@ def get_random_pipes(xpos):
     return (pipe, pipe_inverted)
 
 def reset_game():
-    global bird_group, pipe_group, ground_group, bird, game_state
+    global bird_group, pipe_group, ground_group, bird, game_state, score
     bird_group.empty()
     pipe_group.empty()
     ground_group.empty()
+    score = 0
 
     bird = Bird()
     bird_group.add(bird)
@@ -160,6 +162,12 @@ while True:
         ground_group.update()
         pipe_group.update()
 
+        # Conta pontos ao passar pelos canos
+        for pipe in pipe_group:
+            if (pipe.rect.right < bird.rect.left) and (not pipe.scored):
+                score += 0.5
+                pipe.scored = True
+
         # Gera novo chão
         if is_off_screen(ground_group.sprites()[0]):
             ground_group.remove(ground_group.sprites()[0])
@@ -179,10 +187,14 @@ while True:
             pygame.sprite.groupcollide(bird_group, pipe_group, False, False, pygame.sprite.collide_mask)):
             game_state = "game_over"
 
-    # Desenha todos os sprites
+    # Desenha sprites
     bird_group.draw(screen)
     pipe_group.draw(screen)
     ground_group.draw(screen)
+
+    # Desenha pontuação
+    score_text = font.render(f"Pontos: {int(score)}", True, (255, 255, 255))
+    screen.blit(score_text, (10, 10))
 
     if game_state == "game_over":
         draw_restart_button()
